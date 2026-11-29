@@ -220,7 +220,7 @@ export interface ThemeMechanicsConfig {
     /** Links displayed under the "Powered by" column in the footer */
     poweredByLinks: PoweredByLinkConfig[];
     /**
-     * Toggle the "Crafted by Ed Stuurman with Astro, ❤️ and 🤖 in Japan 🇯🇵" attribution line in the footer.
+     * Toggle the "Theme by Ed Stuurman with Astro, ❤️ and 🤖 in Japan 🇯🇵" attribution line in the footer.
      * This is a free theme — feel free to set this to `false`, though it'd be cool to keep that one link!
      */
     showThemeAttribution: boolean;
@@ -327,8 +327,8 @@ export const themeMechanics: ThemeMechanicsConfig = {
       { label: 'AWS CloudFront', href: 'https://aws.amazon.com/cloudfront/', icon: 'cloudfront' },
       { label: 'Colophon', href: '/blog/2026-11-03-part-2-provisioning-aws-mrap-cloudfront-terraform-gitlab-ci/', icon: 'info', highlight: true },
     ],
-    // It's a free theme — set this to `true` if you'd like to display the footer credit!
-    showThemeAttribution: false,
+    // It's a free theme — feel free to set this to `false` to hide the footer credit!
+    showThemeAttribution: true,
   },
 };
 

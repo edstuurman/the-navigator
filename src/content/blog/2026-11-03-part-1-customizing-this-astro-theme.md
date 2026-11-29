@@ -241,7 +241,7 @@ export const themeMechanics: ThemeMechanicsConfig = {
       { label: 'AWS CloudFront', href: 'https://aws.amazon.com/cloudfront/', icon: 'cloudfront' },
       { label: 'Colophon', href: '/blog/2026-11-03-part-2-provisioning-aws-mrap-cloudfront-terraform-gitlab-ci/', icon: 'info', highlight: true },
     ],
-    showThemeAttribution: false, // Set to `true` to display the optional footer credit
+    showThemeAttribution: true, // Set to `false` to hide the optional footer credit
   },
 };
 ```
