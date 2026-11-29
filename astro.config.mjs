@@ -389,7 +389,7 @@ export default defineConfig({
       excludeLangs: ['mermaid'],
     },
     processor: unified({
-      remarkPlugins: [[remarkAlerts, { version: 'v2-note' }], remarkYouTubeFacade],
+      remarkPlugins: [[remarkAlerts, { version: 'v2-note' }], /** @type {any} */ (remarkYouTubeFacade)],
       rehypePlugins: [
         [
           rehypeMermaid,

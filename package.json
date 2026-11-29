@@ -1,7 +1,7 @@
 {
   "name": "the-navigator",
   "type": "module",
-  "version": "1.4.0",
+  "version": "1.6.1",
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
