@@ -40,6 +40,34 @@ const navLinks = getNavLinks(Astro.url.pathname);
     </div>
 
     <div class="flex items-center gap-2">
+      <button
+        id="site-search-trigger"
+        data-search-open
+        type="button"
+        aria-label="Search site"
+        title="Search site (⌘K)"
+        class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200/80 bg-gray-50/70 p-2 sm:px-2.5 sm:py-1.5 text-sm text-gray-500 hover:border-gray-300 hover:bg-gray-100 hover:text-gray-900 focus:outline-hidden focus:ring-2 focus:ring-amber-600 dark:border-gray-700/80 dark:bg-gray-800/60 dark:text-gray-400 dark:hover:border-gray-600 dark:hover:bg-gray-800 dark:hover:text-white dark:focus:ring-amber-500 transition-colors cursor-pointer"
+      >
+        <svg
+          class="size-5 sm:size-4 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <span class="hidden sm:inline text-xs font-medium">Search</span>
+        <kbd
+          data-search-kbd
+          class="hidden sm:inline-flex items-center rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400"
+        >⌘K</kbd>
+      </button>
+
       <ThemeToggle id="theme-toggle" />
 
       <button

@@ -1,0 +1,201 @@
+---
+import { themeConfig } from '../theme.config';
+
+const quickSuggestions = ['Astro', 'Terraform', 'MRAP', 'CloudFront', 'Markdown', 'Tailwind'] as const;
+---
+
+<dialog
+  id="site-search-modal"
+  data-site-title={themeConfig.site.title}
+  aria-label="Search site"
+  class="m-auto mt-10 sm:mt-20 w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl border border-gray-200/80 bg-white/95 p-0 text-gray-900 shadow-2xl backdrop-blur-md backdrop:bg-gray-950/60 backdrop:backdrop-blur-xs dark:border-gray-700/80 dark:bg-gray-900/95 dark:text-gray-100"
+>
+  <div class="flex max-h-[min(82vh,38rem)] flex-col overflow-hidden">
+    <!-- Top Search Bar -->
+    <div class="flex items-center gap-2.5 border-b border-gray-200/80 px-4 py-3 dark:border-gray-800">
+      <svg
+        class="size-5 shrink-0 text-amber-600 dark:text-amber-400"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+
+      <input
+        id="site-search-input"
+        type="search"
+        placeholder="Search articles, glossary, projects…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search site"
+        aria-controls="site-search-results"
+        aria-autocomplete="list"
+        class="min-w-0 flex-1 bg-transparent text-sm sm:text-base text-gray-900 placeholder:text-gray-400 focus:outline-none dark:text-gray-100 dark:placeholder:text-gray-500"
+      />
+
+      <button
+        id="site-search-clear"
+        type="button"
+        hidden
+        aria-label="Clear search query"
+        class="hidden items-center justify-center rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-amber-600 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition-colors cursor-pointer"
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <button
+        id="site-search-close"
+        type="button"
+        aria-label="Close search"
+        class="inline-flex items-center rounded-md border border-gray-200/90 bg-gray-50 px-2 py-1 font-mono text-[11px] font-medium text-gray-500 hover:border-gray-300 hover:bg-gray-100 hover:text-gray-800 focus-visible:outline-2 focus-visible:outline-amber-600 dark:border-gray-700 dark:bg-gray-800/80 dark:text-gray-400 dark:hover:border-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-200 transition-colors cursor-pointer"
+      >
+        ESC
+      </button>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <!-- Default Empty State -->
+      <div id="site-search-empty" class="px-4 py-6 sm:px-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+          Quick searches
+        </p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {quickSuggestions.map((term) => (
+            <button
+              type="button"
+              data-search-chip={term}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-gray-50/80 px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-amber-400/80 hover:bg-amber-50/70 hover:text-amber-800 focus-visible:outline-2 focus-visible:outline-amber-600 dark:border-gray-700/80 dark:bg-gray-800/60 dark:text-gray-300 dark:hover:border-amber-500/60 dark:hover:bg-amber-950/40 dark:hover:text-amber-300 transition-colors cursor-pointer"
+            >
+              <span class="text-amber-600 dark:text-amber-400" aria-hidden="true">#</span>
+              {term}
+            </button>
+          ))}
+        </div>
+        <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">
+          Search across technical articles, logs, career milestones, and photography notes.
+        </p>
+      </div>
+
+      <!-- Scrollable Results Listbox -->
+      <div
+        id="site-search-results"
+        role="listbox"
+        aria-label="Search results"
+        hidden
+        class="hidden divide-y divide-gray-100 p-2 dark:divide-gray-800/80"
+      ></div>
+    </div>
+
+    <!-- Footer Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200/80 bg-gray-50/80 px-4 py-2.5 text-[11px] text-gray-500 dark:border-gray-800 dark:bg-gray-950/40 dark:text-gray-400">
+      <div class="hidden sm:flex items-center gap-3">
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">↑↓</kbd>
+          <span>navigate</span>
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">↵</kbd>
+          <span>open</span>
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <kbd class="rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">ESC</kbd>
+          <span>close</span>
+        </span>
+      </div>
+
+      <span id="site-search-status" role="status" aria-live="polite" class="ml-auto font-medium text-gray-500 dark:text-gray-400">
+        Type to search
+      </span>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  dialog#site-search-modal {
+    margin-inline: auto;
+    margin-bottom: auto;
+  }
+
+  dialog#site-search-modal[open] {
+    animation: search-modal-fade-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  dialog#site-search-modal::backdrop {
+    animation: search-backdrop-fade-in 0.16s ease-out;
+  }
+
+  @keyframes search-modal-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes search-backdrop-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog#site-search-modal[open],
+    dialog#site-search-modal::backdrop {
+      animation: none;
+    }
+  }
+
+  /* Hide native browser search input clear/decoration buttons */
+  #site-search-input::-webkit-search-decoration,
+  #site-search-input::-webkit-search-cancel-button,
+  #site-search-input::-webkit-search-results-button,
+  #site-search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* Active keyboard selection state */
+  :global(#site-search-results [data-search-result][aria-selected='true']) {
+    background-color: rgba(251, 191, 36, 0.12);
+    border-color: rgba(217, 119, 6, 0.4);
+  }
+
+  :global(.dark #site-search-results [data-search-result][aria-selected='true']) {
+    background-color: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  /* Pagefind excerpt <mark> highlight styling */
+  :global(#site-search-results mark) {
+    background-color: rgba(251, 191, 36, 0.32);
+    color: #92400e;
+    border-radius: 0.25rem;
+    padding: 0.05rem 0.2rem;
+    font-weight: 600;
+  }
+
+  :global(.dark #site-search-results mark) {
+    background-color: rgba(245, 158, 11, 0.24);
+    color: #fcd34d;
+  }
+</style>
+
+<script>
+  import '../scripts/search-modal';
+</script>

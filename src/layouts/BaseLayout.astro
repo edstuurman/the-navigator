@@ -2,6 +2,7 @@
 import Head from '../components/Head.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
 import Breadcrumbs, { type BreadcrumbItem } from '../components/Breadcrumbs.astro';
 import type { ComponentProps } from 'astro/types';
 import { siteConfig } from '../site.config';
@@ -10,6 +11,7 @@ import { themeConfig } from '../theme.config';
 export type Props = ComponentProps<typeof Head> & {
   breadcrumbs?: BreadcrumbItem[];
   showBreadcrumbs?: boolean;
+  searchIndex?: boolean;
 };
 
 const navLabelBySegment = new Map<string, string>([
@@ -26,6 +28,39 @@ const pathname = Astro.url.pathname;
 const cleanPath = pathname.replace(/^\/|\/$/g, "");
 const isHome = cleanPath === "";
 const is404 = cleanPath === "404" || pathname.startsWith("/404");
+const isExcludedFromSearch =
+  is404 ||
+  isHome ||
+  cleanPath === 'blog' ||
+  cleanPath.startsWith('blog/page/') ||
+  cleanPath === 'tags' ||
+  cleanPath.startsWith('tags/') ||
+  cleanPath === 'photography' ||
+  cleanPath.startsWith('photography/page/') ||
+  (cleanPath.startsWith('log/') && cleanPath !== 'log');
+const enablePagefindBody = props.searchIndex ?? !isExcludedFromSearch;
+
+const pagefindCategory = cleanPath.startsWith('blog/')
+  ? 'Article'
+  : cleanPath === 'projects'
+    ? 'Projects'
+    : cleanPath === 'glossary'
+      ? 'Glossary'
+      : cleanPath === 'about'
+        ? 'About'
+        : cleanPath === 'now'
+          ? 'Now'
+          : cleanPath === 'log'
+            ? 'Log'
+            : cleanPath === 'colophon'
+              ? 'Colophon'
+              : cleanPath === 'security'
+                ? 'Security'
+                : cleanPath === 'contact'
+                  ? 'Contact'
+                  : cleanPath.startsWith('photography/')
+                    ? 'Photo'
+                    : 'Page';
 const showBreadcrumbs = props.showBreadcrumbs !== undefined ? props.showBreadcrumbs : (!isHome && !is404);
 const hasBreadcrumbExtra = Astro.slots.has('breadcrumb-extra');
 const showSubBar = showBreadcrumbs || hasBreadcrumbExtra;
@@ -85,10 +120,15 @@ const htmlLang = (siteConfig.site.language || 'en').replace(
           </div>
         </aside>
       )}
-      <main class="flex-1">
+      <main
+        class="flex-1"
+        data-pagefind-body={enablePagefindBody ? '' : undefined}
+        data-pagefind-meta={enablePagefindBody ? `category:${pagefindCategory}` : undefined}
+      >
         <slot />
       </main>
       <Footer />
+      <SearchModal />
     </div>
     <script>
       // Global enhancement only. Feature scripts load from the components that need them

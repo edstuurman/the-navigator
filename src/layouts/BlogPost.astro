@@ -170,12 +170,14 @@ const ogImage = heroImage || (id ? `/og/blog/${id}.jpg` : '/og/blog.jpg');
         </div>
       </div>
 
-      {seriesContext && <SeriesBox series={seriesContext} />}
-      {relatedPosts.length > 0 && <RelatedPosts posts={relatedPosts} />}
+      <div class="contents" data-pagefind-ignore>
+        {seriesContext && <SeriesBox series={seriesContext} />}
+        {relatedPosts.length > 0 && <RelatedPosts posts={relatedPosts} />}
+      </div>
 
       <!-- Adjacent Articles Navigation -->
       {(nextPost || prevPost) && (
-        <nav aria-label="Adjacent articles" class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800">
+        <nav aria-label="Adjacent articles" class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800" data-pagefind-ignore>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             {nextPost ? (
               <a
@@ -291,7 +293,7 @@ const ogImage = heroImage || (id ? `/og/blog/${id}.jpg` : '/og/blog.jpg');
 
       <!-- Feedback / Discussion -->
       {showContactForm && (
-        <div class="mt-12">
+        <div class="mt-12" data-pagefind-ignore>
           <ContactForm 
             title="Thoughts or questions on this article?"
             subtitle="Found a bug, tested a similar setup, or want to discuss the details? Drop a message below."

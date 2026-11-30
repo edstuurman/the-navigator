@@ -158,6 +158,19 @@ const siteNavLinks = getNavLinks(Astro.url.pathname);
             </svg>
           </button>
 
+          <button
+            type="button"
+            data-search-open
+            aria-label="Search site"
+            title="Search site (⌘K)"
+            class="inline-flex items-center justify-center size-6 sm:size-7 rounded-full text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-hidden focus:ring-2 focus:ring-amber-600 transition-colors shrink-0 cursor-pointer"
+          >
+            <svg class="size-3 sm:size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+
           <ThemeToggle
             id="floating-theme-toggle-desktop"
             variant="pill"
@@ -269,6 +282,21 @@ const siteNavLinks = getNavLinks(Astro.url.pathname);
 
         <span class="w-px h-3.5 bg-gray-200 dark:bg-gray-700/80 mx-0.5 shrink-0" aria-hidden="true"></span>
 
+        <button
+          type="button"
+          data-search-open
+          aria-label="Search site"
+          title="Search site (⌘K)"
+          class="inline-flex items-center justify-center size-6 rounded-full text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-hidden focus:ring-2 focus:ring-amber-600 transition-colors shrink-0 cursor-pointer"
+        >
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
+
+        <span class="w-px h-3.5 bg-gray-200 dark:bg-gray-700/80 mx-0.5 shrink-0" aria-hidden="true"></span>
+
         <ThemeToggle
           id="floating-theme-toggle-mobile"
           variant="pill"
@@ -361,6 +389,21 @@ const siteNavLinks = getNavLinks(Astro.url.pathname);
           <svg class="size-3.5 hidden" data-site-close viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <line x1="6" y1="6" x2="18" y2="18" />
             <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+
+        <span class="w-px h-3.5 bg-gray-200 dark:bg-gray-700/80 mx-0.5 shrink-0" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          data-search-open
+          aria-label="Search site"
+          title="Search site (⌘K)"
+          class="inline-flex items-center justify-center size-6 sm:size-7 rounded-full text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-hidden focus:ring-2 focus:ring-amber-600 transition-colors shrink-0 cursor-pointer"
+        >
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
           </svg>
         </button>
 
