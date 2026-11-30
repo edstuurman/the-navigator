@@ -61,15 +61,14 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         monospaceTitle: false,
         badge: 'Open-Source Theme',
         schemaType: 'SoftwareSourceCode',
-        codeRepository: 'https://github.com/example/the-navigator',
         programmingLanguage: 'TypeScript',
         description:
           'Modular Astro 7 + Tailwind CSS v4 static publishing theme featuring dynamic Satori OG cards, build-time technical acronym tooltips, a searchable glossary, living CV tag taxonomy, and justified WebP photography galleries.',
         tech: ['Astro 7', 'Tailwind CSS v4', 'TypeScript', 'Satori', 'Terraform'],
         links: [
-          { label: 'Live Demo', href: 'https://example.com/', kind: 'primary' },
-          { label: 'GitHub', href: 'https://github.com/example/the-navigator', kind: 'github' },
-          { label: 'GitLab', href: 'https://gitlab.com/example/the-navigator', kind: 'gitlab' },
+          { label: 'Live Demo', href: '#', kind: 'primary' },
+          { label: 'GitHub', href: '#', kind: 'github' },
+          { label: 'GitLab', href: '#', kind: 'gitlab' },
         ],
         relatedArticles: [
           {
@@ -119,7 +118,6 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         monospaceTitle: true,
         badge: 'Terraform Module',
         schemaType: 'SoftwareSourceCode',
-        codeRepository: 'https://github.com/example/terraform-aws-mrap-cdn',
         programmingLanguage: 'HCL',
         description:
           'Terraform 1.10+ infrastructure blueprint provisioning replicated S3 origin buckets, an AWS S3 Multi-Region Access Point (MRAP), CloudFront SigV4a Origin Access Control (OAC), ACM certificates, and Route 53 records.',
@@ -127,12 +125,12 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         links: [
           {
             label: 'Terraform Registry',
-            href: 'https://registry.terraform.io/modules/example/mrap-cdn/aws',
+            href: '#',
             kind: 'terraform',
           },
           {
             label: 'GitHub',
-            href: 'https://github.com/example/terraform-aws-mrap-cdn',
+            href: '#',
             kind: 'github',
           },
         ],
@@ -150,7 +148,6 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         monospaceTitle: true,
         badge: 'CI/CD Pipeline',
         schemaType: 'SoftwareSourceCode',
-        codeRepository: 'https://github.com/example/s3-delta-edge-sync',
         programmingLanguage: 'Shell',
         description:
           'Deterministic static site deployment pipeline with dry-run starter mode, ETag delta synchronization, tiered immutable/HTML Cache-Control headers, and targeted CloudFront invalidations.',
@@ -158,12 +155,12 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         links: [
           {
             label: 'GitHub',
-            href: 'https://github.com/example/s3-delta-edge-sync',
+            href: '#',
             kind: 'github',
           },
           {
             label: 'GitLab',
-            href: 'https://gitlab.com/example/s3-delta-edge-sync',
+            href: '#',
             kind: 'gitlab',
           },
         ],
@@ -190,7 +187,6 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         monospaceTitle: true,
         badge: 'npm Package',
         schemaType: 'SoftwareSourceCode',
-        codeRepository: 'https://github.com/example/rehype-tech-tooltips',
         programmingLanguage: 'TypeScript',
         description:
           'Rehype AST plugin that automatically enriches technical acronyms and `<abbr>` elements in Markdown prose with accessible hover/focus definitions and cross-links to the site glossary.',
@@ -208,7 +204,7 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
           },
           {
             label: 'GitHub',
-            href: 'https://github.com/example/rehype-tech-tooltips',
+            href: '#',
             kind: 'github',
           },
         ],
@@ -226,7 +222,6 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         monospaceTitle: true,
         badge: 'Build Utility',
         schemaType: 'SoftwareSourceCode',
-        codeRepository: 'https://github.com/example/satori-og-kit',
         programmingLanguage: 'TypeScript',
         description:
           'Zero-browser 1200x630 Open Graph social card generator combining Satori, Resvg, and Sharp with cached WOFF font buffers to emit crisp JPEG previews at static build time.',
@@ -234,12 +229,12 @@ export const PROJECT_GROUPS: ProjectGroup[] = [
         links: [
           {
             label: 'GitHub',
-            href: 'https://github.com/example/satori-og-kit',
+            href: '#',
             kind: 'github',
           },
           {
             label: 'Example Output',
-            href: 'https://example.com/og/projects.jpg',
+            href: '#',
             kind: 'primary',
           },
         ],
