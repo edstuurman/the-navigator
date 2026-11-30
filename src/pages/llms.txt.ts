@@ -22,8 +22,10 @@ export async function GET(context: APIContext) {
   const showNow = isFeatureEnabled('now');
   const showLog = isFeatureEnabled('log');
   const showBlog = isFeatureEnabled('blog');
+  const showProjects = isFeatureEnabled('projects');
   const showPhotography = isFeatureEnabled('photography');
   const showTags = isFeatureEnabled('tags');
+  const showGlossary = isFeatureEnabled('glossary');
   const showContact = isFeatureEnabled('contact');
 
   const [posts, taxonomy, homeEntry, aboutEntry] = await Promise.all([
@@ -84,8 +86,10 @@ export async function GET(context: APIContext) {
       ? `- [Log](${abs('/log/')}): ${showPhotography ? 'Operational field notes, status-updates, site changelogs, and photo rolls.' : 'Operational field notes, status-updates, and site changelogs.'}`
       : '',
     showBlog ? `- [Blog](${abs('/blog/')}): Complete archive of technical write-ups, architecture case studies, and homelab experiments.` : '',
+    showProjects ? `- [Projects](${abs('/projects/')}): Open-source modules, packages, CI/CD components, and live infrastructure projects.` : '',
     showPhotography ? `- [Photography](${abs('/photography/')}): Curated portfolio of landscape, architecture, and street photography.` : '',
     showTags ? `- [Tags & Topics](${abs('/tags/')}): Taxonomy of technical topics and categorized posts.` : '',
+    showGlossary ? `- [Glossary](${abs('/glossary/')}): Reference dictionary of cloud, networking, security, and infrastructure acronyms.` : '',
     showContact ? `- [Contact](${abs('/contact/')}): Direct contact form and social channels.` : '',
   ].filter(Boolean);
 

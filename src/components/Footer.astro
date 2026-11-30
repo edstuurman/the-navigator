@@ -9,9 +9,11 @@ const showHome = isFeatureEnabled('home');
 const showAbout = isFeatureEnabled('about');
 const showNow = isFeatureEnabled('now');
 const showBlog = isFeatureEnabled('blog');
+const showProjects = isFeatureEnabled('projects');
 const showPhotography = isFeatureEnabled('photography');
 const showLog = isFeatureEnabled('log');
 const showTags = isFeatureEnabled('tags');
+const showGlossary = isFeatureEnabled('glossary');
 const showRss = isFeatureEnabled('rss');
 const showLlms = isFeatureEnabled('llms');
 const enabledPoweredByLinks = footer.poweredByLinks.filter((item) => isUrlEnabled(item.href));
@@ -297,6 +299,18 @@ const isTwoColSocial = socialCount >= 6;
               </a>
             </li>
             )}
+            {showProjects && (
+            <li>
+              <a href="/projects/" class="group inline-flex items-center gap-2 text-sm/6 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                <svg class="size-4 text-gray-400 dark:text-gray-500 transition-colors group-hover:text-indigo-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+                <span>Projects</span>
+              </a>
+            </li>
+            )}
             {showPhotography && (
             <li>
               <a href="/photography/" class="group inline-flex items-center gap-2 text-sm/6 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
@@ -333,6 +347,17 @@ const isTwoColSocial = socialCount >= 6;
               <a href="/tags/" class="group inline-flex items-center gap-2 text-sm/6 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
                 <svg class="size-4 text-gray-400 dark:text-gray-500 transition-colors group-hover:text-violet-500 shrink-0" aria-hidden="true"><use href="#i-tag" /></svg>
                 <span>Tags</span>
+              </a>
+            </li>
+            )}
+            {showGlossary && (
+            <li>
+              <a href="/glossary/" class="group inline-flex items-center gap-2 text-sm/6 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                <svg class="size-4 text-gray-400 dark:text-gray-500 transition-colors group-hover:text-teal-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+                <span>Glossary</span>
               </a>
             </li>
             )}

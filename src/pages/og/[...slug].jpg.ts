@@ -6,7 +6,7 @@ import { getTagTaxonomy } from '../../utils/tagTaxonomy';
 import { isHardLinkedTag, tagHref } from '../../utils/tagHref';
 import { pictureLogs } from '../../utils/pictureLogs';
 import { siteConfig } from '../../site.config';
-import { isFeatureEnabled, isUrlEnabled, type HomePageKey } from '../../utils/features';
+import { isFeatureEnabled, isUrlEnabled, type FeatureKey, type HomePageKey } from '../../utils/features';
 
 export const prerender = true;
 
@@ -162,6 +162,26 @@ export async function getStaticPaths() {
       ),
       theme: 'violet',
     },
+    projects: {
+      badge: 'Projects & Open Source',
+      ...pageMeta(
+        'projects',
+        'Projects & Open Source',
+        'Open-source modules, packages, CI/CD components, and live infrastructure systems.',
+        ['Projects', 'Open Source', 'Terraform', 'AWS'],
+      ),
+      theme: 'indigo',
+    },
+    glossary: {
+      badge: 'Reference Dictionary',
+      ...pageMeta(
+        'glossary',
+        'Technical Glossary & Acronyms',
+        'Reference dictionary of cloud, networking, security, storage, virtualization, and DevOps acronyms used across engineering articles.',
+        ['Glossary', 'Acronyms', 'Reference'],
+      ),
+      theme: 'cyan',
+    },
     default: {
       badge: siteConfig.author.jobTitle,
       title: `${siteConfig.author.name} — ${siteConfig.site.domain}`,
@@ -175,7 +195,7 @@ export async function getStaticPaths() {
     if (
       pageSlug !== 'home' &&
       pageSlug !== 'default' &&
-      !isFeatureEnabled(pageSlug as HomePageKey)
+      !isFeatureEnabled(pageSlug as FeatureKey)
     ) {
       continue;
     }

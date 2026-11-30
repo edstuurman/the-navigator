@@ -14,6 +14,8 @@ export type Props = ComponentProps<typeof Head> & {
 
 const navLabelBySegment = new Map<string, string>([
   ['tags', 'Tags'],
+  ['projects', 'Projects'],
+  ['glossary', 'Glossary'],
   ...themeConfig.navigation.items
     .map((item) => [item.href.replace(/^\/|\/$/g, ''), item.label] as const)
     .filter(([seg]) => seg.length > 0),

@@ -64,6 +64,8 @@ export interface SiteIdentityConfig {
   socials: {
     github?: string;
     gitlab?: string;
+    npm?: string;
+    terraform?: string;
     linkedin?: string;
     devto?: string;
     instagram?: string;

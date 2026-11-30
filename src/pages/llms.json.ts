@@ -24,8 +24,10 @@ export async function GET(context: APIContext) {
   const showNow = isFeatureEnabled('now');
   const showLog = isFeatureEnabled('log');
   const showBlog = isFeatureEnabled('blog');
+  const showProjects = isFeatureEnabled('projects');
   const showPhotography = isFeatureEnabled('photography');
   const showTags = isFeatureEnabled('tags');
+  const showGlossary = isFeatureEnabled('glossary');
   const showContact = isFeatureEnabled('contact');
   const showRss = isFeatureEnabled('rss');
 
@@ -76,8 +78,10 @@ export async function GET(context: APIContext) {
     showNow ? { name: 'Now', url: abs('/now/'), description: 'What Ed is currently working on and focused on.' } : null,
     showLog ? { name: 'Log', url: abs('/log/'), description: showPhotography ? 'Micro-updates, site changelogs, and photo rolls.' : 'Micro-updates and site changelogs.' } : null,
     showBlog ? { name: 'Blog', url: abs('/blog/'), description: 'Technical articles and homelab write-ups.' } : null,
+    showProjects ? { name: 'Projects', url: abs('/projects/'), description: 'Open-source modules, packages, CI/CD components, and live infrastructure systems.' } : null,
     showPhotography ? { name: 'Photography', url: abs('/photography/'), description: 'Portfolio of landscape, architecture, and street photography.' } : null,
     showTags ? { name: 'Tags', url: abs('/tags/'), description: 'Cross-collection topic directory.' } : null,
+    showGlossary ? { name: 'Glossary', url: abs('/glossary/'), description: 'Reference dictionary of technical acronyms and infrastructure terms.' } : null,
     showContact ? { name: 'Contact', url: abs('/contact/'), description: 'How to get in touch.' } : null,
   ].filter(Boolean);
 

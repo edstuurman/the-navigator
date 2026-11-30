@@ -1,0 +1,728 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AmbientGlow from '../AmbientGlow.astro';
+import SectionNav from '../SectionNav.astro';
+import { getEntry, render } from 'astro:content';
+import { getGlossaryData } from '../../utils/glossary';
+import { siteConfig } from '../../site.config';
+
+const glossaryPageEntry = await getEntry('pages', 'glossary');
+if (!glossaryPageEntry) {
+  throw new Error('Missing glossary page content entry in src/content/pages/glossary.md');
+}
+
+const { Content } = await render(glossaryPageEntry);
+const pageData = glossaryPageEntry.data;
+const pageTitle = pageData.pageTitle;
+const description = pageData.description;
+const eyebrow = pageData.eyebrow ?? 'Reference Dictionary';
+const heading = pageData.heading ?? 'Technical Glossary';
+const subtitle = pageData.subtitle ?? description;
+
+const {
+  entries,
+  groups,
+  categories,
+  letters,
+  totalTerms,
+  totalArticles,
+} = await getGlossaryData();
+
+const glossaryUrl = `${siteConfig.site.url}/glossary/`;
+const definedTermSetId = `${glossaryUrl}#definedtermset`;
+
+const glossarySchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  '@id': definedTermSetId,
+  name: pageData.ogTitle ?? heading,
+  description,
+  url: glossaryUrl,
+  hasDefinedTerm: entries.map((entry) => ({
+    '@type': 'DefinedTerm',
+    '@id': `${glossaryUrl}#${entry.anchorId}`,
+    name: entry.term,
+    ...(entry.name !== entry.term ? { alternateName: entry.name } : {}),
+    description: entry.definition,
+    url: `${glossaryUrl}#${entry.anchorId}`,
+    inDefinedTermSet: definedTermSetId,
+  })),
+};
+---
+
+<BaseLayout
+  pageTitle={pageTitle}
+  description={description}
+  image="/og/glossary.jpg"
+  imageAlt={pageTitle}
+  breadcrumbs={[{ name: 'Glossary' }]}
+  type="webpage"
+>
+  <SectionNav slot="breadcrumb-extra" />
+
+  <section class="gl-root relative isolate overflow-hidden py-24 sm:py-32">
+    <AmbientGlow preset="glossary" />
+
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+      <!-- Hero -->
+      <div class="mx-auto max-w-5xl mb-10 sm:mb-12">
+        <p class="text-base/7 font-semibold text-amber-700 dark:text-amber-500">{eyebrow}</p>
+        <h1 class="mt-2 text-4xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-5xl">
+          {heading}
+        </h1>
+        <p class="mt-4 text-lg text-gray-600 dark:text-gray-300">
+          {subtitle}
+        </p>
+
+        <div class="mt-4 max-w-3xl text-base/7 text-gray-600 dark:text-gray-400 [&_p]:m-0">
+          <Content />
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-2.5 text-xs font-mono">
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-amber-50 dark:bg-gray-800 px-2.5 py-1 text-amber-800 dark:text-amber-400 ring-1 ring-inset ring-amber-600/25 dark:ring-amber-500/30 font-semibold">
+            {totalTerms} terms
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-gray-100 dark:bg-gray-800/80 px-2.5 py-1 text-gray-700 dark:text-gray-300 ring-1 ring-inset ring-gray-200 dark:ring-gray-700">
+            {totalArticles} articles indexed
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-md bg-gray-100 dark:bg-gray-800/80 px-2.5 py-1 text-gray-700 dark:text-gray-300 ring-1 ring-inset ring-gray-200 dark:ring-gray-700">
+            {categories.length} domains
+          </span>
+        </div>
+      </div>
+
+      <!-- Filter & Search Toolbar -->
+      <div class="mx-auto max-w-5xl mb-10 rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-white/95 dark:bg-gray-800/80 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <label for="glossary-search" class="sr-only">Filter glossary terms</label>
+            <svg
+              class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-gray-400 dark:text-gray-500"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="glossary-search"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Filter by acronym, full name, alias, or definition..."
+              class="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/80 dark:bg-gray-900/70 pl-10 pr-16 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            <span
+              id="glossary-kbd-hint"
+              aria-hidden="true"
+              class="pointer-events-none hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-1.5 py-0.5 text-[11px] font-mono text-gray-400 dark:text-gray-500"
+            >
+              /
+            </span>
+            <button
+              id="glossary-search-clear"
+              type="button"
+              hidden
+              aria-label="Clear search query"
+              class="inline-flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200 transition-colors"
+            >
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Domain Category Pills -->
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by domain">
+          <button
+            type="button"
+            data-category-btn="all"
+            aria-pressed="true"
+            class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 ring-1 ring-inset ring-gray-200 dark:ring-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 aria-pressed:bg-amber-600 aria-pressed:text-white aria-pressed:ring-amber-600 dark:aria-pressed:bg-amber-500 dark:aria-pressed:text-gray-950 dark:aria-pressed:ring-amber-500 transition-colors cursor-pointer"
+          >
+            <span>All</span>
+            <span class="font-mono opacity-80">({totalTerms})</span>
+          </button>
+          {categories.map((cat) => (
+            <button
+              type="button"
+              data-category-btn={cat.name}
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 ring-1 ring-inset ring-gray-200 dark:ring-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700 aria-pressed:bg-amber-600 aria-pressed:text-white aria-pressed:ring-amber-600 dark:aria-pressed:bg-amber-500 dark:aria-pressed:text-gray-950 dark:aria-pressed:ring-amber-500 transition-colors cursor-pointer"
+            >
+              <span>{cat.name}</span>
+              <span class="font-mono opacity-80">({cat.count})</span>
+            </button>
+          ))}
+        </div>
+
+        <!-- Compact A-Z Jump Bar + Status -->
+        <div class="pt-3 border-t border-gray-200/70 dark:border-gray-700/70 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <nav class="flex flex-wrap items-center gap-1" aria-label="Jump to letter">
+            {letters.map((letter) => (
+              <a
+                href={`#letter-${letter}`}
+                data-letter-jump={letter}
+                class="inline-flex min-w-[1.65rem] h-6 items-center justify-center rounded px-1.5 text-xs font-mono font-semibold text-gray-600 dark:text-gray-300 hover:bg-amber-50 hover:text-amber-700 dark:hover:bg-gray-700 dark:hover:text-amber-400 transition-all"
+              >
+                {letter}
+              </a>
+            ))}
+          </nav>
+
+          <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400 shrink-0">
+            <span id="glossary-count" aria-live="polite" class="font-mono">
+              Showing {totalTerms} of {totalTerms} terms
+            </span>
+            <button
+              id="glossary-reset"
+              type="button"
+              hidden
+              class="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        id="glossary-empty"
+        hidden
+        class="mx-auto max-w-5xl rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 bg-white/80 dark:bg-gray-800/50 p-10 text-center"
+      >
+        <p class="text-base font-semibold text-gray-900 dark:text-white">No matching terms found</p>
+        <p class="mt-1.5 text-sm text-gray-600 dark:text-gray-400">
+          Try a broader acronym or clear the domain filter.
+        </p>
+        <button
+          id="glossary-empty-reset"
+          type="button"
+          class="mt-4 inline-flex items-center rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-500 dark:bg-amber-500 dark:text-gray-950 dark:hover:bg-amber-400 transition-colors cursor-pointer"
+        >
+          Clear filters
+        </button>
+      </div>
+
+      <!-- Alphabetical Term Groups -->
+      <div class="mx-auto max-w-5xl space-y-10">
+        {groups.map((group) => (
+          <section data-letter-group={group.letter} aria-labelledby={`letter-${group.letter}`}>
+            <div class="mb-4 flex items-center gap-3 pb-2 border-b border-gray-200/80 dark:border-gray-800">
+              <h2
+                id={`letter-${group.letter}`}
+                class="scroll-mt-24 text-xl font-bold font-mono tracking-tight text-gray-900 dark:text-white"
+              >
+                {group.letter}
+              </h2>
+              <span
+                data-letter-count={group.letter}
+                class="text-xs font-mono text-gray-500 dark:text-gray-400"
+              >
+                ({group.entries.length})
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {group.entries.map((entry) => {
+                const primaryArticles = entry.articles.slice(0, 3);
+                const extraArticles = entry.articles.slice(3);
+
+                return (
+                  <article
+                    id={entry.anchorId}
+                    data-glossary-card
+                    data-category={entry.category}
+                    data-letter={entry.letter}
+                    class="gl-card"
+                  >
+                    <div class="gl-head">
+                      <div class="gl-top">
+                        <div>
+                          <h3 class="gl-term">
+                            <a
+                              href={`#${entry.anchorId}`}
+                              aria-label={`Permalink to ${entry.term}`}
+                              class="gl-link"
+                            >
+                              <span>{entry.term}</span>
+                              <span aria-hidden="true" class="gl-hash">#</span>
+                            </a>
+                          </h3>
+                          {entry.name !== entry.term && (
+                            <p class="gl-name">{entry.name}</p>
+                          )}
+                        </div>
+
+                        <span class="gl-cat">{entry.category}</span>
+                      </div>
+
+                      <p class="gl-def">{entry.definition}</p>
+
+                      {entry.aliases.length > 0 && (
+                        <p class="gl-alias">
+                          <strong>Also known as:</strong>{' '}
+                          {entry.aliases.join(', ')}
+                        </p>
+                      )}
+                    </div>
+
+                    {entry.articles.length > 0 && (
+                      <div class="gl-refs">
+                        <p class="gl-refs-label">Mentioned in:</p>
+                        <ul class="gl-refs-list">
+                          {primaryArticles.map((article) => (
+                            <li>
+                              <a href={`/blog/${article.slug}/`} class="gl-ref-link">
+                                <span aria-hidden="true">&rarr;</span>
+                                <span>{article.title}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        {extraArticles.length > 0 && (
+                          <details class="gl-more">
+                            <summary>
+                              and {extraArticles.length} more {extraArticles.length === 1 ? 'article' : 'articles'}
+                            </summary>
+                            <ul class="gl-refs-list">
+                              {extraArticles.map((article) => (
+                                <li>
+                                  <a href={`/blog/${article.slug}/`} class="gl-ref-link">
+                                    <span aria-hidden="true">&rarr;</span>
+                                    <span>{article.title}</span>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify(glossarySchema)} />
+</BaseLayout>
+
+<style is:global>
+  .gl-root [hidden] {
+    display: none !important;
+  }
+
+  .gl-root [data-letter-group] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+  }
+
+  .gl-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    scroll-margin-top: 6rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgb(229 231 235 / 0.8);
+    background-color: rgb(255 255 255 / 0.95);
+    padding: 1rem;
+    transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (min-width: 640px) {
+    .gl-card {
+      padding: 1.25rem;
+    }
+  }
+  .gl-card:hover {
+    border-color: rgb(245 158 11 / 0.4);
+  }
+  .dark .gl-card {
+    border-color: #1f2937;
+    background-color: rgb(31 41 55 / 0.7);
+  }
+  .dark .gl-card:hover {
+    border-color: rgb(245 158 11 / 0.3);
+  }
+
+  .gl-head > * + * {
+    margin-top: 0.5rem;
+  }
+
+  .gl-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .gl-term {
+    font-size: 1rem;
+    line-height: 1.375;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #111827;
+  }
+  .dark .gl-term {
+    color: #ffffff;
+  }
+
+  .gl-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .gl-link:hover {
+    color: #b45309;
+  }
+  .dark .gl-link:hover {
+    color: #fbbf24;
+  }
+
+  .gl-hash {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #9ca3af;
+    opacity: 0;
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .gl-link:hover .gl-hash,
+  .gl-link:focus-visible .gl-hash {
+    opacity: 1;
+  }
+
+  .gl-name {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: #4b5563;
+    margin-top: 0.125rem;
+  }
+  .dark .gl-name {
+    color: #d1d5db;
+  }
+
+  .gl-cat {
+    flex-shrink: 0;
+    border-radius: 0.375rem;
+    background-color: #f3f4f6;
+    padding: 0.125rem 0.5rem;
+    font-size: 11px;
+    line-height: 1rem;
+    font-weight: 500;
+    color: #4b5563;
+    box-shadow: inset 0 0 0 1px #e5e7eb;
+  }
+  .dark .gl-cat {
+    background-color: rgb(55 65 81 / 0.6);
+    color: #d1d5db;
+    box-shadow: inset 0 0 0 1px #374151;
+  }
+
+  .gl-def {
+    font-size: 0.875rem;
+    line-height: 1.625;
+    color: #4b5563;
+  }
+  .dark .gl-def {
+    color: #d1d5db;
+  }
+
+  .gl-alias {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: #6b7280;
+  }
+  .dark .gl-alias {
+    color: #9ca3af;
+  }
+  .gl-alias strong {
+    font-weight: 500;
+    color: #4b5563;
+  }
+  .dark .gl-alias strong {
+    color: #d1d5db;
+  }
+
+  .gl-refs {
+    padding-top: 0.625rem;
+    border-top: 1px solid #f3f4f6;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+  .dark .gl-refs {
+    border-top-color: rgb(55 65 81 / 0.6);
+  }
+
+  .gl-refs-label {
+    font-weight: 500;
+    color: #6b7280;
+    margin-bottom: 0.375rem;
+  }
+  .dark .gl-refs-label {
+    color: #9ca3af;
+  }
+
+  .gl-refs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .gl-ref-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    color: #b45309;
+    line-height: 1.375;
+  }
+  .gl-ref-link:hover {
+    text-decoration: underline;
+  }
+  .dark .gl-ref-link {
+    color: #fbbf24;
+  }
+
+  .gl-more {
+    margin-top: 0.375rem;
+  }
+  .gl-more > summary {
+    cursor: pointer;
+    user-select: none;
+    color: #6b7280;
+  }
+  .gl-more > summary:hover {
+    color: #1f2937;
+  }
+  .dark .gl-more > summary {
+    color: #9ca3af;
+  }
+  .dark .gl-more > summary:hover {
+    color: #e5e7eb;
+  }
+  .gl-more .gl-refs-list {
+    margin-top: 0.375rem;
+  }
+</style>
+
+<script>
+  (() => {
+    const searchInput = document.getElementById('glossary-search') as HTMLInputElement | null;
+    const clearSearchBtn = document.getElementById('glossary-search-clear') as HTMLButtonElement | null;
+    const kbdHint = document.getElementById('glossary-kbd-hint');
+    const categoryBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category-btn]'));
+    const jumpLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-letter-jump]'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-letter-group]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-glossary-card]'));
+    const countEl = document.getElementById('glossary-count');
+    const resetBtn = document.getElementById('glossary-reset') as HTMLButtonElement | null;
+    const emptyEl = document.getElementById('glossary-empty');
+    const emptyResetBtn = document.getElementById('glossary-empty-reset') as HTMLButtonElement | null;
+
+    if (!searchInput || cards.length === 0) return;
+
+    const totalCount = cards.length;
+    const haystacks = new Map<HTMLElement, string>();
+    for (const card of cards) {
+      haystacks.set(card, (card.textContent ?? '').replace(/\s+/g, ' ').toLowerCase());
+    }
+    const validCategories = new Set(
+      categoryBtns
+        .map((btn) => btn.dataset.categoryBtn || '')
+        .filter((val) => val && val !== 'all')
+    );
+
+    const state = {
+      query: '',
+      category: 'all',
+    };
+
+    const syncUrl = () => {
+      const url = new URL(window.location.href);
+      if (state.query) {
+        url.searchParams.set('q', state.query);
+      } else {
+        url.searchParams.delete('q');
+      }
+      if (state.category !== 'all') {
+        url.searchParams.set('category', state.category);
+      } else {
+        url.searchParams.delete('category');
+      }
+      window.history.replaceState(null, '', url.toString());
+    };
+
+    const applyFilters = (pushUrl = true) => {
+      const normalizedQuery = state.query.trim().toLowerCase();
+      const tokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
+      const letterVisibleCounts = new Map<string, number>();
+      let visibleTotal = 0;
+
+      for (const card of cards) {
+        const category = card.dataset.category || '';
+        const haystack = haystacks.get(card) || '';
+        const letter = card.dataset.letter || '';
+
+        const matchesCategory = state.category === 'all' || category === state.category;
+        const matchesQuery =
+          tokens.length === 0 || tokens.every((token) => haystack.includes(token));
+
+        const isVisible = matchesCategory && matchesQuery;
+        card.hidden = !isVisible;
+
+        if (isVisible) {
+          visibleTotal += 1;
+          letterVisibleCounts.set(letter, (letterVisibleCounts.get(letter) ?? 0) + 1);
+        }
+      }
+
+      for (const group of groups) {
+        const letter = group.dataset.letterGroup || '';
+        const count = letterVisibleCounts.get(letter) ?? 0;
+        group.hidden = count === 0;
+        const groupCountEl = group.querySelector<HTMLElement>('[data-letter-count]');
+        if (groupCountEl) {
+          groupCountEl.textContent = `(${count})`;
+        }
+      }
+
+      for (const link of jumpLinks) {
+        const letter = link.dataset.letterJump || '';
+        const hasMatches = (letterVisibleCounts.get(letter) ?? 0) > 0;
+        link.classList.toggle('opacity-30', !hasMatches);
+        link.classList.toggle('pointer-events-none', !hasMatches);
+        link.setAttribute('aria-disabled', hasMatches ? 'false' : 'true');
+        if (!hasMatches) {
+          link.tabIndex = -1;
+        } else {
+          link.removeAttribute('tabindex');
+        }
+      }
+
+      for (const btn of categoryBtns) {
+        const value = btn.dataset.categoryBtn || 'all';
+        btn.setAttribute('aria-pressed', value === state.category ? 'true' : 'false');
+      }
+
+      const hasQuery = normalizedQuery.length > 0;
+      if (clearSearchBtn) clearSearchBtn.hidden = !hasQuery;
+      if (kbdHint) kbdHint.classList.toggle('sm:inline-flex', !hasQuery);
+
+      const isFiltered = hasQuery || state.category !== 'all';
+      if (resetBtn) resetBtn.hidden = !isFiltered;
+      if (emptyEl) emptyEl.hidden = visibleTotal > 0;
+
+      if (countEl) {
+        countEl.textContent = isFiltered
+          ? `Showing ${visibleTotal} of ${totalCount} terms`
+          : `Showing ${totalCount} of ${totalCount} terms`;
+      }
+
+      if (pushUrl) syncUrl();
+    };
+
+    const resetFilters = () => {
+      state.query = '';
+      state.category = 'all';
+      searchInput.value = '';
+      applyFilters(true);
+    };
+
+    // Hydrate from URL query params
+    const initialParams = new URLSearchParams(window.location.search);
+    const initialQuery = initialParams.get('q');
+    const initialCategory = initialParams.get('category');
+
+    if (initialQuery) {
+      state.query = initialQuery;
+      searchInput.value = initialQuery;
+    }
+    if (initialCategory && validCategories.has(initialCategory)) {
+      state.category = initialCategory;
+    }
+
+    applyFilters(false);
+
+    // Event listeners
+    searchInput.addEventListener('input', () => {
+      state.query = searchInput.value;
+      applyFilters(true);
+    });
+
+    clearSearchBtn?.addEventListener('click', () => {
+      state.query = '';
+      searchInput.value = '';
+      applyFilters(true);
+      searchInput.focus();
+    });
+
+    for (const btn of categoryBtns) {
+      btn.addEventListener('click', () => {
+        state.category = btn.dataset.categoryBtn || 'all';
+        applyFilters(true);
+      });
+    }
+
+    resetBtn?.addEventListener('click', resetFilters);
+    emptyResetBtn?.addEventListener('click', resetFilters);
+
+    // '/' keyboard shortcut to focus search when not typing in an input
+    document.addEventListener('keydown', (event) => {
+      if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const active = document.activeElement;
+        const isEditable =
+          active instanceof HTMLInputElement ||
+          active instanceof HTMLTextAreaElement ||
+          active instanceof HTMLSelectElement ||
+          (active instanceof HTMLElement && active.isContentEditable);
+        if (!isEditable) {
+          event.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      } else if (event.key === 'Escape' && document.activeElement === searchInput) {
+        if (searchInput.value) {
+          state.query = '';
+          searchInput.value = '';
+          applyFilters(true);
+        } else {
+          searchInput.blur();
+        }
+      }
+    });
+
+    // Deep-link hash support (#term-...)
+    const focusHashTerm = () => {
+      const hash = window.location.hash;
+      if (!hash || !hash.startsWith('#term-')) return;
+      const target = document.getElementById(hash.slice(1));
+      if (!target || !target.hasAttribute('data-glossary-card')) return;
+
+      if (target.hidden) {
+        resetFilters();
+      }
+
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('ring-2', 'ring-amber-500/70', 'dark:ring-amber-400/70');
+      window.setTimeout(() => {
+        target.classList.remove('ring-2', 'ring-amber-500/70', 'dark:ring-amber-400/70');
+      }, 2200);
+    };
+
+    focusHashTerm();
+    window.addEventListener('hashchange', focusHashTerm);
+  })();
+</script>

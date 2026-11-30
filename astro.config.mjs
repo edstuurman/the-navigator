@@ -104,9 +104,11 @@ function postBuildHtml() {
           'about',
           'now',
           'blog',
+          'projects',
           'photography',
           'log',
           'tags',
+          'glossary',
           'contact',
         ]);
         for (const seg of featureDirs) {

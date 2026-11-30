@@ -35,6 +35,8 @@ export type HomePageKey =
 
 export type FeatureKey =
   | HomePageKey
+  | 'projects'
+  | 'glossary'
   | 'contactForm'
   | 'rss'
   | 'llms';
@@ -53,6 +55,10 @@ export interface FeaturesConfig {
   now: boolean;
   /** Enable `/blog/`, article routes, homepage blog carousel, and tag article listings (`true` by default) */
   blog: boolean;
+  /** Enable `/projects/` open-source & infrastructure projects showcase (`true` by default) */
+  projects: boolean;
+  /** Enable `/glossary/` searchable technical acronym & terminology dictionary (`true` by default) */
+  glossary: boolean;
   /** Enable `/photography/`, photo routes, homepage photo roll, `/log/photos/`, and photo feeds (`true` by default) */
   photography: boolean;
   /** Enable `/log/`, status micro-updates, changelog stream, and homepage log carousel (`true` by default) */
@@ -256,6 +262,7 @@ export const themeMechanics: ThemeMechanicsConfig = {
       { label: 'About', href: '/about/', enabled: true },
       { label: 'Now', href: '/now/', enabled: true },
       { label: 'Blog', href: '/blog/', enabled: true, activePrefixes: ['/tags'] },
+      { label: 'Projects', href: '/projects/', enabled: true },
       { label: 'Photography', href: '/photography/', enabled: true },
       { label: 'Log', href: '/log/', enabled: true },
       { label: 'Contact', href: '/contact/', enabled: true },
@@ -268,6 +275,8 @@ export const themeMechanics: ThemeMechanicsConfig = {
     about: true,
     now: true,
     blog: true,
+    projects: true,
+    glossary: true,
     photography: true,
     log: true,
     tags: true,

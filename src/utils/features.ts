@@ -18,6 +18,11 @@ export const FEATURE_ROUTE_MAP: Record<HomePageKey, string> = {
   contact: '/contact/',
 };
 
+const OPTIONAL_ROUTE_FEATURE_MAP: Partial<Record<FeatureKey, string>> = {
+  projects: '/projects/',
+  glossary: '/glossary/',
+};
+
 const ROUTE_SEGMENT_TO_FEATURE: Record<string, HomePageKey> = {
   about: 'about',
   now: 'now',
@@ -78,6 +83,11 @@ export function isFeatureEnabled(feature: FeatureKey): boolean {
     if (isNavHrefExplicitlyDisabled(routeHref)) {
       return false;
     }
+  }
+
+  const optionalHref = OPTIONAL_ROUTE_FEATURE_MAP[feature];
+  if (optionalHref && isNavHrefExplicitlyDisabled(optionalHref)) {
+    return false;
   }
 
   return true;
@@ -168,6 +178,9 @@ export function isUrlEnabled(urlOrPathname: string): boolean {
   if (first === 'log' && segments[1] === 'photos' && !isFeatureEnabled('photography')) {
     return false;
   }
+
+  if (first === 'projects') return isFeatureEnabled('projects');
+  if (first === 'glossary') return isFeatureEnabled('glossary');
 
   const feature = ROUTE_SEGMENT_TO_FEATURE[first];
   if (feature) {

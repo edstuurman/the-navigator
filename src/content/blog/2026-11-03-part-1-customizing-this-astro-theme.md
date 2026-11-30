@@ -194,6 +194,7 @@ export const themeMechanics: ThemeMechanicsConfig = {
       { label: 'About', href: '/about/', enabled: true },
       { label: 'Now', href: '/now/', enabled: true },
       { label: 'Blog', href: '/blog/', enabled: true, activePrefixes: ['/tags'] },
+      { label: 'Projects', href: '/projects/', enabled: true },
       { label: 'Photography', href: '/photography/', enabled: true },
       { label: 'Log', href: '/log/', enabled: true },
       { label: 'Contact', href: '/contact/', enabled: true },
@@ -201,11 +202,13 @@ export const themeMechanics: ThemeMechanicsConfig = {
   },
 
   features: {
-    defaultHomePage: 'home', // 'home' | 'blog' | 'about' | 'now' | 'photography' | 'log' | 'tags' | 'contact'
+    defaultHomePage: 'home', // 'home' | 'blog' | 'about' | 'now' | 'projects' | 'glossary' | 'photography' | 'log' | 'tags' | 'contact'
     home: true,
     about: true,
     now: true,
     blog: true,
+    projects: true,
+    glossary: true,
     photography: true,
     log: true,
     tags: true,
@@ -277,6 +280,8 @@ Every top-level page (`/`, `/about/`, `/now/`, `/contact/`, `/blog/`, `/log/`, `
 | `src/content/pages/now.md` | [`/now/`](/now/) | Your `/now` status cards (Location, Current Focus, Projects, Reading). |
 | `src/content/pages/contact.md` | [`/contact/`](/contact/) | Contact page intro text, timezone/response-time labels, and form heading. |
 | `src/content/pages/blog.md` | [`/blog/`](/blog/) | Blog page title, description, and archive heading. |
+| `src/content/pages/projects.md` | [`/projects/`](/projects/) | Projects & open-source hub title, description, and intro header. |
+| `src/content/pages/glossary.md` | [`/glossary/`](/glossary/) | Technical glossary title, description, and intro paragraph. |
 | `src/content/pages/log.md` | [`/log/`](/log/) | Activity log page title, description, and heading. |
 | `src/content/pages/photography.md` | [`/photography/`](/photography/) | Photo gallery page title and description. |
 | `src/content/pages/tags.md` | [`/tags/`](/tags/) | Topic index page title, description, and heading. |
