@@ -8,6 +8,7 @@ import { siteConfig } from '../../site.config';
 import { pictureLogsMap, comparePhotoPathsByDateDesc } from '../../utils/pictureLogs';
 import { GALLERY_PAGE_SIZE } from '../../utils/pagination';
 import { getResponsivePhotoImage, photoImageKeys, photoImageModules } from '../../utils/photoImages';
+import { computeResponsiveGalleryLayout } from 'astro-justified-gallery';
 
 interface Props {
   currentPage?: number;
@@ -66,89 +67,9 @@ const galleryItems = await Promise.all(
   }),
 );
 
-interface RowCellSpec {
-  grow: number;
-  basis: string;
-  height: string;
-  mx: string;
-  sizeExpr: string;
-}
-
-function computeResponsiveSpecs(
-  aspects: number[],
-  containerWidth: number,
-  targetH: number,
-  viewportExpr: string,
-): RowCellSpec[] {
-  const gap = 8;
-  const specs: RowCellSpec[] = new Array(aspects.length);
-  let rowIndices: number[] = [];
-  let rowAspectSum = 0;
-
-  const commitRow = (indices: number[], sum: number, isOrphan: boolean) => {
-    if (isOrphan && indices.length === 1) {
-      const idx = indices[0];
-      const w = Math.round(aspects[idx] * targetH);
-      specs[idx] = {
-        grow: 0,
-        basis: `${w}px`,
-        height: `${targetH}px`,
-        mx: 'auto',
-        sizeExpr: `${w}px`,
-      };
-      return;
-    }
-    const gapPx = (indices.length - 1) * gap;
-    const sumStr = sum.toFixed(4);
-    const heightExpr = `calc((${viewportExpr} - ${gapPx}px) / ${sumStr})`;
-    for (const idx of indices) {
-      const share = (aspects[idx] / sum).toFixed(5);
-      specs[idx] = {
-        grow: Number(aspects[idx].toFixed(4)),
-        basis: `calc((100% - ${gapPx}px) * ${share} - 0.5px)`,
-        height: heightExpr,
-        mx: '0px',
-        sizeExpr: `calc((${viewportExpr} - ${gapPx}px) * ${share})`,
-      };
-    }
-  };
-
-  for (let i = 0; i < aspects.length; i++) {
-    rowIndices.push(i);
-    rowAspectSum += aspects[i];
-    const remaining = aspects.length - (i + 1);
-    const rowW = rowAspectSum * targetH + (rowIndices.length - 1) * gap;
-
-    if (rowW >= containerWidth) {
-      if (remaining === 1 && rowIndices.length > 2) {
-        const borrowed = rowIndices.pop()!;
-        rowAspectSum -= aspects[borrowed];
-        commitRow(rowIndices, rowAspectSum, false);
-        rowIndices = [borrowed];
-        rowAspectSum = aspects[borrowed];
-      } else {
-        commitRow(rowIndices, rowAspectSum, false);
-        rowIndices = [];
-        rowAspectSum = 0;
-      }
-    }
-  }
-
-  if (rowIndices.length > 0) {
-    commitRow(rowIndices, rowAspectSum, rowIndices.length === 1);
-  }
-
-  return specs;
-}
-
-const itemAspects = galleryItems.map((it) => it.aspectRatio);
-const mobileSpecs = computeResponsiveSpecs(itemAspects, 380, 180, '100vw - 32px');
-const tabletSpecs = computeResponsiveSpecs(itemAspects, 720, 220, '100vw - 48px');
-const desktopSpecs = computeResponsiveSpecs(itemAspects, 1216, 260, 'min(100vw, 1280px) - 64px');
+const layouts = computeResponsiveGalleryLayout(galleryItems);
 const galleryCards = galleryItems.map((item, idx) => {
-  const m = mobileSpecs[idx];
-  const t = tabletSpecs[idx];
-  const d = desktopSpecs[idx];
+  const { mobile: m, tablet: t, desktop: d } = layouts[idx].specs;
   const styleVars = [
     `--photo-aspect:${item.aspectRatio}`,
     `--m-g:${m.grow}`,
@@ -164,7 +85,7 @@ const galleryCards = galleryItems.map((item, idx) => {
     `--d-h:${d.height}`,
     `--d-mx:${d.mx}`,
   ].join(';');
-  const sizes = `(min-width: 1024px) ${d.sizeExpr}, (min-width: 640px) ${t.sizeExpr}, ${m.sizeExpr}`;
+  const sizes = layouts[idx].sizes;
   return { ...item, styleVars, sizes };
 });
 

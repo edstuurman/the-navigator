@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { remarkAlerts } from './src/plugins/remark-alerts.mjs';
+import { remarkCarousel } from 'remark-carousel';
 import { remarkYouTubeFacade } from 'remark-youtube-facade';
 import {
   DEFAULT_CACHE_DIR as THUMB_CACHE_DIR,
@@ -18,7 +19,7 @@ import {
 import { rehypeMermaidA11y } from 'rehype-mermaid-a11y';
 import { rehypeTechTooltips, createTermsDigest } from 'rehype-tech-tooltips';
 import { TECH_TERMS } from './src/data/techTerms.ts';
-import { getImagesForUrl, getLastModForUrl } from './src/utils/sitemap-images.mjs';
+import astroSitemapImages from 'astro-sitemap-images';
 import { themeConfig } from './src/theme.config.ts';
 import { isFeatureEnabled, isUrlEnabled } from './src/utils/features.ts';
 import rehypeMermaid from 'rehype-mermaid';
@@ -31,32 +32,6 @@ const TECH_TOOLTIPS_DIGEST = createTermsDigest(TECH_TERMS, {
   autoLink: TOOLTIPS_AUTO_LINK,
   excludePaths: TOOLTIPS_EXCLUDE_PATHS,
 });
-
-/**
- * Astro integration ensuring sitemap.xml exists alongside sitemap-index.xml
- * for direct browser requests and legacy crawler compatibility.
- * @returns {import('astro').AstroIntegration}
- */
-function sitemapAlias() {
-  return {
-    name: 'sitemap-alias',
-    hooks: {
-      'astro:build:done': async ({ dir, logger }) => {
-        try {
-          const distDir = fileURLToPath(dir);
-          const indexFile = path.join(distDir, 'sitemap-index.xml');
-          const aliasFile = path.join(distDir, 'sitemap.xml');
-          if (fs.existsSync(indexFile)) {
-            fs.copyFileSync(indexFile, aliasFile);
-            logger.info('`sitemap.xml` created as alias to `sitemap-index.xml`');
-          }
-        } catch (err) {
-          logger.warn(`Failed to create sitemap.xml alias: ${err}`);
-        }
-      }
-    }
-  };
-}
 
 /**
  * Astro dev-server middleware serving cached YouTube facade thumbnails under `/yt-thumbs/`.
@@ -338,7 +313,7 @@ export default defineConfig({
     // Caches rendered route HTML and sharp image transforms in `.cache/astro`.
     // Stale cached HTML asset references are guarded at the end of every build by
     // `postBuildHtml()`, and CI supports `CLEAN_BUILD=1` to purge `.cache/astro`.
-    incrementalBuild: true,
+    incrementalBuild: false,
   },
   vite: {
     plugins: [
@@ -388,10 +363,10 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: {
       type: 'shiki',
-      excludeLangs: ['mermaid'],
+      excludeLangs: ['mermaid', 'carousel'],
     },
     processor: unified({
-      remarkPlugins: [[remarkAlerts, { version: 'v2-note' }], /** @type {any} */ (remarkYouTubeFacade)],
+      remarkPlugins: [[remarkAlerts, { version: 'v2-note' }], [remarkCarousel, { inferCategory: true }], /** @type {any} */ (remarkYouTubeFacade)],
       rehypePlugins: [
         [
           rehypeMermaid,
@@ -451,20 +426,15 @@ export default defineConfig({
       filter(page) {
         return isUrlEnabled(page);
       },
-      serialize(item) {
-        const lastmod = getLastModForUrl(item);
-        if (lastmod) {
-          item.lastmod = lastmod;
-        }
-        const images = getImagesForUrl(item);
-        if (images && images.length > 0) {
-          // `img` is passed through to the `sitemap` serializer (image sitemap extension) but is not in `SitemapItem`
-          /** @type {import('sitemap').SitemapItemLoose} */ (item).img = images;
-        }
-        return item;
-      }
     }),
-    sitemapAlias(),
+    astroSitemapImages({
+      aliasSitemapXml: true,
+      excludeImagePatterns: [/\.svg(?:[?#]|$)/i],
+      titleCleanupRegex: [
+        new RegExp(`^${themeConfig.site.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[-—|:]\\s*`, 'i'),
+        new RegExp(`\\s*[-—|:]\\s*${themeConfig.site.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+      ],
+    }),
     youtubeThumbnails(),
     postBuildHtml()
   ],
