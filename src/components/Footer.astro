@@ -414,7 +414,7 @@ const isTwoColSocial = socialCount >= 6;
 
         {showPoweredBy && (
         <div>
-          <h2 class="text-sm/6 font-semibold text-gray-900 dark:text-white">Powered by</h2>
+          <h2 class="text-sm/6 font-semibold text-gray-900 dark:text-white">{footer.poweredByTitle ?? 'Powered by'}</h2>
           <ul class="mt-5 space-y-3.5">
             {enabledPoweredByLinks.map((item) => (
               <li>

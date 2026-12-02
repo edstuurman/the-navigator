@@ -221,6 +221,8 @@ export interface ThemeMechanicsConfig {
   footer: {
     /** Heading for the site links column in the footer */
     siteColumnTitle: string;
+    /** Heading for the optional fourth column in the footer (defaults to "Powered by") */
+    poweredByTitle?: string;
     /** Show the "Powered by" infrastructure column in the footer */
     showPoweredBy: boolean;
     /** Links displayed under the "Powered by" column in the footer */
