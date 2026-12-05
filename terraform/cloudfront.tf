@@ -11,34 +11,67 @@ resource "aws_cloudfront_origin_access_control" "mrap_oac" {
 }
 
 # ------------------------------------------------------------------------------
-# CloudFront Function: Naked-to-WWW 301 Redirect & Directory Index Rewriting
+# CloudFront Function: MTA-STS Routing, Canonical 301 Redirects & Directory Index Rewriting
 # ------------------------------------------------------------------------------
 
 resource "aws_cloudfront_function" "directory_index" {
   name    = "${local.domain_slug}-directory-index"
   runtime = "cloudfront-js-2.0"
-  comment = "Redirects naked domain to www and rewrites directory paths (/blog/ or /blog) to /index.html"
+  comment = "Routes mta-sts, 301-redirects apex & non-canonical paths to www/, and rewrites directories to /index.html"
   publish = true
 
   code = <<-EOF
+    function buildQueryString(querystring) {
+      var qs = [];
+      for (var key in querystring) {
+        if (querystring[key].multiValue) {
+          querystring[key].multiValue.forEach(function (mv) {
+            qs.push(mv.value ? key + '=' + mv.value : key);
+          });
+        } else {
+          qs.push(querystring[key].value ? key + '=' + querystring[key].value : key);
+        }
+      }
+      return qs.length ? '?' + qs.join('&') : '';
+    }
+
     function handler(event) {
       var request = event.request;
       var host = request.headers.host ? request.headers.host.value.toLowerCase() : '';
+      var domain = '${lower(var.environment_domain)}';
+      var mtaStsHost = 'mta-sts.' + domain;
 
-      // 301 Redirect naked/apex domain (${var.environment_domain}) to https://www.${var.environment_domain}
-      if (host === '${lower(var.environment_domain)}') {
-        var qs = [];
-        for (var key in request.querystring) {
-          if (request.querystring[key].multiValue) {
-            request.querystring[key].multiValue.forEach(function (mv) {
-              qs.push(mv.value ? key + '=' + mv.value : key);
-            });
-          } else {
-            qs.push(request.querystring[key].value ? key + '=' + request.querystring[key].value : key);
-          }
+      // RFC 8461 MTA-STS policy host: serve /.well-known/mta-sts.txt directly with zero redirects,
+      // and return 404 (noindex) for all other paths on mta-sts.<domain>.
+      if (host === mtaStsHost) {
+        if (request.uri === '/.well-known/mta-sts.txt') {
+          return request;
         }
-        var location = 'https://www.${lower(var.environment_domain)}' + request.uri + (qs.length ? '?' + qs.join('&') : '');
+        return {
+          statusCode: 404,
+          statusDescription: 'Not Found',
+          headers: {
+            'content-type': { value: 'text/plain; charset=utf-8' },
+            'cache-control': { value: 'public, max-age=300' },
+            'x-robots-tag': { value: 'noindex' }
+          }
+        };
+      }
 
+      var uri = request.uri;
+      var lastSegment = uri.split('/').pop();
+      var canonicalUri = uri;
+
+      // Normalize explicit /index.html and extensionless directory paths to trailing-slash URLs
+      if (canonicalUri.endsWith('/index.html')) {
+        canonicalUri = canonicalUri.slice(0, -10);
+      } else if (!canonicalUri.endsWith('/') && !lastSegment.includes('.')) {
+        canonicalUri += '/';
+      }
+
+      // Single-hop 301 Redirect for apex domain, missing trailing slash, or explicit /index.html
+      if (host === domain || canonicalUri !== uri) {
+        var location = 'https://www.' + domain + canonicalUri + buildQueryString(request.querystring);
         return {
           statusCode: 301,
           statusDescription: 'Moved Permanently',
@@ -49,11 +82,8 @@ resource "aws_cloudfront_function" "directory_index" {
         };
       }
 
-      var uri = request.uri;
       if (uri.endsWith('/')) {
         request.uri += 'index.html';
-      } else if (!uri.includes('.')) {
-        request.uri += '/index.html';
       }
 
       return request;

@@ -74,3 +74,21 @@ resource "aws_route53_record" "cloudfront_aaaa" {
   }
 }
 
+# ------------------------------------------------------------------------------
+# Optional Bluesky AT Protocol Domain Verification TXT Record
+# ------------------------------------------------------------------------------
+
+resource "aws_route53_record" "atproto" {
+  count = var.atproto_did != null && trimspace(var.atproto_did) != "" ? 1 : 0
+
+  zone_id         = data.aws_route53_zone.main.zone_id
+  name            = "_atproto.${var.environment_domain}"
+  type            = "TXT"
+  ttl             = 300
+  allow_overwrite = false
+
+  records = [
+    "did=${trimprefix(trimspace(var.atproto_did), "did=")}"
+  ]
+}
+

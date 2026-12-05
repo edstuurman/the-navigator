@@ -18,8 +18,14 @@ variable "account_id" {
   nullable    = true
 }
 
+variable "enable_mta_sts" {
+  description = "If true, adds 'mta-sts.<environment_domain>' to CloudFront distribution aliases and Route 53 A/AAAA alias records using the existing '*.<environment_domain>' wildcard ACM certificate (us-east-1)."
+  type        = bool
+  default     = true
+}
+
 variable "cloudfront_aliases" {
-  description = "Optional custom domain aliases for the CloudFront distribution. Defaults to ['www.<environment_domain>', '<environment_domain>'] so the naked domain redirects to www."
+  description = "Optional custom domain aliases for the CloudFront distribution. Defaults to ['www.<environment_domain>', '<environment_domain>'] (plus 'mta-sts.<environment_domain>' when enable_mta_sts is true) so the naked domain redirects to www."
   type        = list(string)
   default     = null
   nullable    = true
@@ -29,6 +35,13 @@ variable "cloudfront_price_class" {
   description = "CloudFront distribution price class (PriceClass_100, PriceClass_200, or PriceClass_All)."
   type        = string
   default     = "PriceClass_200"
+}
+
+variable "atproto_did" {
+  description = "Optional Bluesky AT Protocol DID (e.g. 'did:plc:...') for custom handle domain verification. When set, provisions a '_atproto.<environment_domain>' TXT record."
+  type        = string
+  default     = null
+  nullable    = true
 }
 
 variable "buckets" {

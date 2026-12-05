@@ -43,3 +43,8 @@ output "site_urls" {
   value       = [for alias in local.cloudfront_aliases : "https://${alias}"]
 }
 
+output "mta_sts_policy_url" {
+  description = "HTTPS RFC 8461 MTA-STS policy URL served via CloudFront (null when enable_mta_sts is false)"
+  value       = var.enable_mta_sts ? "https://${local.mta_sts_host}/.well-known/mta-sts.txt" : null
+}
+

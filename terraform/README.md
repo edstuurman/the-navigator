@@ -37,7 +37,7 @@ You can provision the AWS infrastructure and deploy the static `./dist/` site us
    - Always specify your **naked root domain without `https://` or `www.`** — for example: **`example.com`**.
    - `example.com` must already exist as a public Hosted Zone in Route 53, and your domain registrar's `NS` records must point to those Route 53 nameservers so DNS validation succeeds.
    - **Automated SSL & DNS**: Terraform automatically requests and DNS-validates an ACM certificate (`us-east-1`) covering both `example.com` and `*.example.com`, and creates Route 53 `A` (IPv4) and `AAAA` (IPv6) Alias records for both `example.com` and `www.example.com`.
-   - **Naked-to-WWW Redirect**: Requests to `example.com` are automatically `301 Moved Permanently` redirected to `https://www.example.com` at the edge via the `viewer-request` CloudFront Function.
+   - **Naked-to-WWW & Canonical Path Redirects**: The `viewer-request` CloudFront Function issues single-hop `301 Moved Permanently` redirects to `https://www.example.com` for naked/apex requests, extensionless paths (adding `/`), and explicit `/index.html` URLs while preserving query strings.
 
 ### 2. Choose Your Active S3 MRAP Regions Before First Apply
 Open [`terraform/variables.tf`](./variables.tf) and comment out (`#`) any regions in `variable "buckets"` that you do not want to provision **before** running `terraform apply` for the first time.

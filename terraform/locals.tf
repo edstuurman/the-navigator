@@ -33,11 +33,19 @@ locals {
 
   has_replicas = length(local.replica_buckets) > 0
 
-  # Include both www.<domain> and naked <domain> by default so CloudFront + Route 53
-  # serve www.<domain> and 301-redirect <domain> -> https://www.<domain> at the edge.
-  cloudfront_aliases = coalesce(var.cloudfront_aliases, [
-    "www.${var.environment_domain}",
-    var.environment_domain,
-  ])
+  # Include both www.<domain> and naked <domain> by default (plus mta-sts.<domain> when
+  # enable_mta_sts is true) so CloudFront + Route 53 serve www.<domain>, 301-redirect
+  # <domain> -> https://www.<domain>, and serve the RFC 8461 MTA-STS policy at the edge.
+  mta_sts_host = "mta-sts.${var.environment_domain}"
+
+  default_cloudfront_aliases = concat(
+    [
+      "www.${var.environment_domain}",
+      var.environment_domain,
+    ],
+    var.enable_mta_sts ? [local.mta_sts_host] : []
+  )
+
+  cloudfront_aliases = coalesce(var.cloudfront_aliases, local.default_cloudfront_aliases)
 }
 

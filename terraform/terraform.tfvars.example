@@ -1,13 +1,16 @@
 # The only required variable is `environment_domain` (must exist as a public Route 53 Hosted Zone).
-# Both `example.com` and `www.example.com` are configured with SSL & Route 53 A/AAAA records,
-# and the naked domain (`example.com`) automatically 301-redirects to `https://www.example.com`.
+# Both `example.com` and `www.example.com` (plus `mta-sts.example.com` when `enable_mta_sts = true`)
+# are configured with SSL & Route 53 A/AAAA records, and the naked domain (`example.com`)
+# automatically 301-redirects to `https://www.example.com`.
 environment_domain = "example.com"
 
 # Optional overrides (auto-computed if omitted):
 # environment_domain_slug = "example-com"
 # account_id              = "111111111111"
-# cloudfront_aliases      = ["www.example.com", "example.com"]
+# enable_mta_sts          = true
+# cloudfront_aliases      = ["www.example.com", "example.com", "mta-sts.example.com"]
 # cloudfront_price_class  = "PriceClass_200"
+# atproto_did             = "did:plc:xxxxxxxxxxxxxxxxxxxxxxxx"
 
 # Optional custom subset of MRAP regions (or comment/uncomment directly in variables.tf):
 # buckets = [
