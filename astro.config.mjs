@@ -19,7 +19,7 @@ import {
 import { rehypeMermaidA11y } from 'rehype-mermaid-a11y';
 import { rehypeTechTooltips, createTermsDigest } from 'rehype-tech-tooltips';
 import { TECH_TERMS } from './src/data/techTerms.ts';
-import astroSitemapImages from 'astro-sitemap-images';
+import astroSitemapImages, { createGitLastModResolver } from 'astro-sitemap-images';
 import { themeConfig } from './src/theme.config.ts';
 import { isFeatureEnabled, isUrlEnabled } from './src/utils/features.ts';
 import rehypeMermaid from 'rehype-mermaid';
@@ -301,6 +301,37 @@ function postBuildHtml() {
   };
 }
 
+const gitLastModResolver = createGitLastModResolver(process.cwd());
+/** @type {Map<string, string>} */
+const photoFileById = new Map();
+const photoContentDir = path.join(process.cwd(), 'src', 'content', 'photography');
+if (fs.existsSync(photoContentDir)) {
+  for (const entry of fs.readdirSync(photoContentDir)) {
+    if (!entry.endsWith('.md')) continue;
+    const idMatch = entry.match(/^0*(\d+)-/);
+    if (idMatch) {
+      photoFileById.set(idMatch[1], path.join('src', 'content', 'photography', entry));
+    }
+  }
+}
+
+/** @param {Array<string | undefined>} candidates */
+function pickNewestIso(candidates) {
+  let bestMs = -Infinity;
+  /** @type {string | undefined} */
+  let bestIso;
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const d = new Date(raw);
+    const ms = d.getTime();
+    if (!Number.isNaN(ms) && ms > bestMs) {
+      bestMs = ms;
+      bestIso = d.toISOString();
+    }
+  }
+  return bestIso;
+}
+
 // https://astro.build/config
 export default defineConfig({
   cacheDir: './.cache/astro',
@@ -434,6 +465,29 @@ export default defineConfig({
         new RegExp(`^${themeConfig.site.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[-—|:]\\s*`, 'i'),
         new RegExp(`\\s*[-—|:]\\s*${themeConfig.site.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
       ],
+      resolveImages({ pathname, images }) {
+        if (pathname === '/photography/' || pathname.startsWith('/photography/')) {
+          return images.filter((img) => !/\/_astro\/author\./i.test(img.url || img.loc || ''));
+        }
+        return images;
+      },
+      resolveLastmod({ pathname, lastmod }) {
+        if (pathname === '/photography/' || pathname.startsWith('/photography/')) {
+          const detailMatch = pathname.match(/^\/photography\/(\d+)\/$/);
+          const photoMd = detailMatch ? photoFileById.get(detailMatch[1]) : undefined;
+          const templateFile = detailMatch
+            ? 'src/pages/photography/[id].astro'
+            : 'src/pages/photography/index.astro';
+          return pickNewestIso([
+            lastmod,
+            gitLastModResolver(templateFile),
+            gitLastModResolver('src/components/PhotographyView.astro'),
+            gitLastModResolver('src/utils/photoImages.ts'),
+            photoMd ? gitLastModResolver(photoMd) : undefined,
+          ]);
+        }
+        return lastmod;
+      },
     }),
     youtubeThumbnails(),
     postBuildHtml()
