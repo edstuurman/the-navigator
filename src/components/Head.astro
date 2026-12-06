@@ -4,6 +4,7 @@ import { authorAvatarImage as FallbackImage } from '../utils/authorImages';
 import type { ImageMetadata } from 'astro';
 import { themeConfig } from '../theme.config';
 import { isFeatureEnabled } from '../utils/features';
+import type { PostVideoInfo } from '../utils/postVideo';
 
 const showRss = isFeatureEnabled('rss');
 const showLlms = isFeatureEnabled('llms');
@@ -30,6 +31,7 @@ export interface Props {
   readingTimeMinutes?: number;
   noindex?: boolean;
   breadcrumbs?: BreadcrumbProp[];
+  videos?: PostVideoInfo[];
 }
 
 const {
@@ -49,6 +51,7 @@ const {
   readingTimeMinutes,
   noindex = false,
   breadcrumbs,
+  videos = [],
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -120,6 +123,22 @@ const websiteSchema = {
 };
 
 // Determine page-specific Google Rich Result Schema
+const videoUploadDate = modifiedISO || publishedISO;
+const videoSchemas = type === 'article' && videos.length > 0
+  ? videos.map((video) => ({
+      "@type": "VideoObject",
+      "@id": `${canonicalURL.href}#video-${video.videoId}`,
+      "name": video.title,
+      "description": description,
+      "thumbnailUrl": [new URL(video.thumbUrl, Astro.site).href],
+      ...(videoUploadDate ? { "uploadDate": videoUploadDate } : {}),
+      "embedUrl": `https://www.youtube-nocookie.com/embed/${video.videoId}`,
+      "url": `https://www.youtube.com/watch?v=${video.videoId}`,
+      "inLanguage": "en-US",
+      "isPartOf": { "@id": `${canonicalURL.href}#article` }
+    }))
+  : [];
+
 let pageSchema: Record<string, unknown>;
 
 if (type === 'article') {
@@ -153,7 +172,14 @@ if (type === 'article') {
     ...(wordCount ? { "wordCount": wordCount } : {}),
     ...(readingTimeMinutes ? { "timeRequired": `PT${readingTimeMinutes}M` } : {}),
     ...(tags.length > 0 ? { "keywords": tags.join(", ") } : {}),
-    ...(section ? { "articleSection": section } : {})
+    ...(section ? { "articleSection": section } : {}),
+    ...(videoSchemas.length > 0
+      ? {
+          "video": videoSchemas.length === 1
+            ? { "@id": videoSchemas[0]["@id"] }
+            : videoSchemas.map((v) => ({ "@id": v["@id"] }))
+        }
+      : {})
   };
 } else if (type === 'profile') {
   pageSchema = {
@@ -243,6 +269,7 @@ const structuredDataGraph = {
     personSchema,
     ...(pageSchema === websiteSchema ? [websiteSchema] : [websiteSchema, pageSchema]),
     ...(breadcrumbSchema ? [breadcrumbSchema] : []),
+    ...videoSchemas,
   ],
 };
 ---

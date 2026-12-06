@@ -2,7 +2,7 @@
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 import { getReadingTime, getReadingTimeMinutes, getWordCount } from '../../utils/readingTime';
-import { hasVideoEmbed } from '../../utils/postVideo';
+import { getAllVideoEmbeds } from '../../utils/postVideo';
 import { computeBlogCacheKey, type AdjacentPost } from '../../utils/blogCache';
 import {
 	getRelatedPosts,
@@ -73,7 +73,8 @@ const readingTime = getReadingTime(post.body);
 const readingTimeMinutes = getReadingTimeMinutes(post.body);
 const wordCount = getWordCount(post.body);
 const hasMermaid = /```mermaid\b/.test(post.body ?? '');
-const hasYouTube = hasVideoEmbed(post.body);
+const videos = await getAllVideoEmbeds(post.body);
+const hasYouTube = videos.length > 0;
 ---
 
 <BlogPost
@@ -89,6 +90,7 @@ const hasYouTube = hasVideoEmbed(post.body);
 	headings={headings}
 	hasMermaid={hasMermaid}
 	hasYouTube={hasYouTube}
+	videos={videos}
 >
 	<Content />
 </BlogPost>
