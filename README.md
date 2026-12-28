@@ -5,6 +5,7 @@
 [![CI/CD Pipeline](https://img.shields.io/github/actions/workflow/status/edstuurman/the-navigator/deploy.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%2FCD%20Dry--Run&labelColor=111827)](https://github.com/edstuurman/the-navigator/actions/workflows/deploy.yml)
 [![Astro 7.4](https://img.shields.io/badge/Astro-7.4-ff5d01?style=for-the-badge&logo=astro&logoColor=white&labelColor=111827)](https://astro.build/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=for-the-badge&logo=tailwindcss&logoColor=white&labelColor=111827)](https://tailwindcss.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge&labelColor=111827)](./LICENSE)
 [![Terraform AWS S3 + CloudFront](https://img.shields.io/badge/Optional_Terraform-AWS_S3_%2B_CloudFront-7b42bc?style=for-the-badge&logo=terraform&logoColor=white&labelColor=111827)](./terraform/README.md)
 
 > ### 🚀 **[Explore the Live Demo → https://the-navigator-sage.vercel.app/](https://the-navigator-sage.vercel.app/)**
@@ -183,3 +184,11 @@ If you want the multi-region AWS S3 + CloudFront stack, full setup instructions 
 > **Enabling CI/CD on Your Fork**: Automated CI is disabled on the upstream `the-navigator` template repository to conserve shared runner minutes. To enable automated builds on your fork:
 > - **GitLab CI**: Runs automatically if you rename your repository when forking (e.g. `my-site`). If your project path still contains `navigator`, set CI/CD variable `ENABLE_CI = "true"` in **Settings > CI/CD > Variables**.
 > - **GitHub Actions**: Un-comment the `push:` block at lines 6–10 of `.github/workflows/deploy.yml` to trigger builds on every push to `main`.
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE). Copyright © 2026 Ed Stuurman.
+
+You are free to use, modify, and deploy **The Navigator** for personal or commercial sites (including turning off the optional footer credit via `footer.showThemeAttribution: false` in `src/theme.config.ts`).

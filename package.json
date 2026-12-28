@@ -2,6 +2,7 @@
   "name": "the-navigator",
   "type": "module",
   "version": "1.6.1",
+  "license": "MIT",
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
