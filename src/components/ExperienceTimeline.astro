@@ -74,10 +74,7 @@ const experienceGroups = [
               )}
               {exp.isCurrent && (
                 <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                  <span class="relative flex size-2">
-                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
-                  </span>
+                  <span class="inline-flex size-2 rounded-full bg-emerald-500"></span>
                   Present Role
                 </span>
               )}
@@ -86,14 +83,10 @@ const experienceGroups = [
             <!-- Center Spine Node (Desktop) -->
             <div class="hidden lg:flex justify-center pt-2 relative">
               <div class="relative flex items-center justify-center">
-                {exp.isCurrent ? (
-                  <div class="relative flex size-5 items-center justify-center">
-                    <span class="absolute inline-flex size-5 animate-ping rounded-full bg-amber-400 opacity-60"></span>
-                    <span class="size-3.5 rounded-full bg-amber-600 dark:bg-amber-500 ring-4 ring-white dark:ring-gray-900 shadow-md"></span>
-                  </div>
-                ) : (
-                  <div class="size-3.5 rounded-full bg-amber-600 dark:bg-amber-500 ring-4 ring-white dark:ring-gray-900 shadow-xs"></div>
-                )}
+                <div class:list={[
+                  "size-3.5 rounded-full bg-amber-600 dark:bg-amber-500 ring-4 ring-white dark:ring-gray-900",
+                  exp.isCurrent ? "shadow-md" : "shadow-xs"
+                ]}></div>
               </div>
             </div>
 
@@ -101,14 +94,7 @@ const experienceGroups = [
             <div class="lg:hidden flex items-center gap-3 pl-10 sm:pl-14 relative">
               <!-- Mobile Node -->
               <div class="absolute left-4 sm:left-6 -translate-x-1/2 flex items-center justify-center">
-                {exp.isCurrent ? (
-                  <div class="relative flex size-4 items-center justify-center">
-                    <span class="absolute inline-flex size-4 animate-ping rounded-full bg-amber-400 opacity-60"></span>
-                    <span class="size-3 rounded-full bg-amber-600 dark:bg-amber-500 ring-4 ring-white dark:ring-gray-900"></span>
-                  </div>
-                ) : (
-                  <div class="size-3 rounded-full bg-amber-600 dark:bg-amber-500 ring-4 ring-white dark:ring-gray-900"></div>
-                )}
+                <div class="size-3 rounded-full bg-amber-600 dark:bg-amber-500 ring-4 ring-white dark:ring-gray-900"></div>
               </div>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-800 dark:bg-gray-800 dark:text-amber-500 ring-1 ring-inset ring-amber-600/20 dark:ring-amber-500/30">
                 {exp.year}
